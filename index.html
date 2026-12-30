@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TOWA｜スロット期待値（マイナス額）計算ツール</title>
+    <title>TOWA スロット期待値（マイナス額）計算ツール</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Noto Sans JP -->
@@ -13,10 +13,10 @@
     <style>
         body {
             font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #f1f5f9; /* slate-100 */
-            color: #1e293b; /* slate-800 */
+            background-color: #f1f5f9; /* ライトグレー */
+            color: #1e293b; /* スレートダーク */
         }
-        /* セレクトボックスの矢印をシンプルに統一 */
+        /* プルダウンの矢印を統一 */
         select {
             appearance: none;
             background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
@@ -28,159 +28,130 @@
 </head>
 <body class="min-h-screen py-6 px-4 sm:py-10 sm:px-6 flex flex-col items-center">
 
-    <!-- メインコンテナ（1カラム・レスポンシブ） -->
+    <!-- 1カラム構成メインコンテナ -->
     <main class="w-full max-w-lg space-y-5">
 
         <!-- ヘッダー -->
-        <header class="text-center space-y-1.5 pb-2">
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-slate-200 text-slate-600 text-xs font-medium tracking-wider uppercase">
+        <header class="text-center space-y-1.5 pb-1">
+            <div class="inline-flex items-center px-2.5 py-1 rounded-md bg-slate-200 text-slate-600 text-xs font-medium tracking-wider">
                 TOWA 事務処理ツール
             </div>
             <h1 class="text-xl sm:text-2xl font-semibold text-slate-800 tracking-tight">
                 スロット期待値（マイナス額）計算
             </h1>
             <p class="text-xs sm:text-sm text-slate-500">
-                感情や収支を切り離し、構造上のマイナスを数字で確認します。
+                機械割と滞在時間から、構造上のマイナス期待値を淡々と算出します。
             </p>
         </header>
 
-        <!-- 入力セクション（プルダウン形式） -->
-        <section class="bg-white border border-slate-200 rounded-lg shadow-sm p-5 sm:p-6 space-y-4">
+        <!-- 入力カード -->
+        <section class="bg-white border border-slate-200 rounded-xl shadow-sm p-5 sm:p-6 space-y-4">
             <h2 class="text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-100 pb-2">
                 条件の選択
             </h2>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <!-- 機械割 -->
+                <!-- 1. 貸出レート -->
+                <div class="space-y-1.5">
+                    <label for="rateSelect" class="block text-xs font-medium text-slate-600">
+                        貸出レート
+                    </label>
+                    <select id="rateSelect" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2.5 pr-9 text-sm text-slate-800 font-medium focus:border-slate-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-500 transition">
+                        <option value="20" data-label="20円スロット" selected>20円スロット</option>
+                        <option value="10" data-label="10円スロット">10円スロット</option>
+                        <option value="5" data-label="5円スロット">5円スロット</option>
+                        <option value="2" data-label="2円スロット">2円スロット</option>
+                    </select>
+                </div>
+
+                <!-- 2. 機械割（PAYOUT） -->
                 <div class="space-y-1.5">
                     <label for="rtpSelect" class="block text-xs font-medium text-slate-600">
-                        機械割（ペイアウト率）
+                        機械割（PAYOUT）
                     </label>
-                    <select id="rtpSelect" class="w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2.5 pr-9 text-sm text-slate-800 font-medium focus:border-slate-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-500 transition">
+                    <select id="rtpSelect" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2.5 pr-9 text-sm text-slate-800 font-medium focus:border-slate-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-500 transition">
                         <option value="95.0">95.0%</option>
                         <option value="96.0">96.0%</option>
-                        <option value="96.5">96.5%</option>
-                        <option value="97.0" selected>97.0%（低設定目安）</option>
-                        <option value="97.5">97.5%</option>
+                        <option value="97.0">97.0%</option>
+                        <option value="97.5" selected>97.5%</option>
                         <option value="98.0">98.0%</option>
                         <option value="98.5">98.5%</option>
                         <option value="99.0">99.0%</option>
-                        <option value="99.5">99.5%</option>
-                        <option value="100.0">100.0%（プラマイゼロ）</option>
                     </select>
                 </div>
 
-                <!-- 滞在時間 -->
+                <!-- 3. 消化速度（1時間あたり回転数） -->
                 <div class="space-y-1.5">
-                    <label for="hoursSelect" class="block text-xs font-medium text-slate-600">
-                        滞在時間（稼働時間）
+                    <label for="speedSelect" class="block text-xs font-medium text-slate-600">
+                        消化速度（1時間あたり回転数）
                     </label>
-                    <select id="hoursSelect" class="w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2.5 pr-9 text-sm text-slate-800 font-medium focus:border-slate-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-500 transition">
-                        <option value="0.5" data-label="30分">30分</option>
-                        <option value="1" data-label="1時間">1時間</option>
-                        <option value="1.5" data-label="1.5時間">1.5時間</option>
-                        <option value="2" data-label="2時間" selected>2時間</option>
-                        <option value="3" data-label="3時間">3時間</option>
-                        <option value="4" data-label="4時間">4時間</option>
-                        <option value="5" data-label="5時間">5時間</option>
-                        <option value="6" data-label="6時間">6時間</option>
-                        <option value="8" data-label="8時間">8時間</option>
-                        <option value="10" data-label="10時間">10時間</option>
+                    <select id="speedSelect" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2.5 pr-9 text-sm text-slate-800 font-medium focus:border-slate-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-500 transition">
+                        <option value="600">600G/時（ゆっくり）</option>
+                        <option value="700">700G/時（ややゆっくり）</option>
+                        <option value="750" selected>750G/時（標準）</option>
+                        <option value="800">800G/時（やや早め）</option>
+                        <option value="850">850G/時（フル稼働）</option>
                     </select>
                 </div>
 
-                <!-- 1時間あたりの回転数 -->
+                <!-- 4. 滞在時間（横並びの2つのプルダウン：時間・分） -->
                 <div class="space-y-1.5">
-                    <label for="gamesPerHourSelect" class="block text-xs font-medium text-slate-600">
-                        1時間あたりの回転数
-                    </label>
-                    <select id="gamesPerHourSelect" class="w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2.5 pr-9 text-sm text-slate-800 font-medium focus:border-slate-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-500 transition">
-                        <option value="600">600 G / 時間（ゆっくり）</option>
-                        <option value="700">700 G / 時間</option>
-                        <option value="750">750 G / 時間</option>
-                        <option value="800" selected>800 G / 時間（標準）</option>
-                        <option value="850">850 G / 時間</option>
-                        <option value="900">900 G / 時間（フル稼働）</option>
-                    </select>
-                </div>
-
-                <!-- 貸出・交換レート -->
-                <div class="space-y-1.5">
-                    <label for="rateSelect" class="block text-xs font-medium text-slate-600">
-                        貸出・交換レート
-                    </label>
-                    <select id="rateSelect" class="w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2.5 pr-9 text-sm text-slate-800 font-medium focus:border-slate-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-500 transition">
-                        <option value="20" data-label="20スロ等価" selected>20スロ等価（20円/枚）</option>
-                        <option value="17.857" data-label="20スロ非等価5.6枚">20スロ非等価5.6枚（約17.8円/枚）</option>
-                        <option value="16.666" data-label="20スロ非等価6枚">20スロ非等価6枚（約16.7円/枚）</option>
-                        <option value="10" data-label="10スロ等価">10スロ等価（10円/枚）</option>
-                        <option value="5" data-label="5スロ等価">5スロ等価（5円/枚）</option>
-                        <option value="2" data-label="2スロ等価">2スロ等価（2円/枚）</option>
-                    </select>
-                </div>
-            </div>
-        </section>
-
-        <!-- 計算結果セクション -->
-        <section class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-            <div class="bg-slate-50 border-b border-slate-200 px-5 py-3 flex items-center justify-between">
-                <h2 class="text-xs font-semibold text-slate-600 uppercase tracking-wider">
-                    今回の期待値（目安）
-                </h2>
-                <span class="text-xs text-slate-500">1回転 3枚がけ換算</span>
-            </div>
-
-            <div class="p-5 sm:p-6 space-y-5">
-                <!-- メイン結果 -->
-                <div class="text-center py-2">
-                    <div id="evResult" class="text-4xl sm:text-5xl font-bold tracking-tight text-slate-800 tabular-nums">
-                        -4,320 円
-                    </div>
-                    <p class="mt-1.5 text-xs text-slate-500">
-                        ※滞在した時間に応じて発生する構造上の平均値です。
-                    </p>
-                </div>
-
-                <!-- 詳細データグリッド -->
-                <div class="grid grid-cols-2 gap-3 pt-4 border-t border-slate-100">
-                    <div class="bg-slate-50 rounded-md p-3 border border-slate-100">
-                        <div class="text-[11px] text-slate-500">総回転数</div>
-                        <div id="totalGamesResult" class="text-base sm:text-lg font-semibold text-slate-800 tabular-nums mt-0.5">
-                            1,600 G
-                        </div>
-                    </div>
-                    <div class="bg-slate-50 rounded-md p-3 border border-slate-100">
-                        <div class="text-[11px] text-slate-500">1時間あたりの期待値</div>
-                        <div id="hourlyEvResult" class="text-base sm:text-lg font-semibold text-slate-800 tabular-nums mt-0.5">
-                            -2,160 円 / 時間
-                        </div>
-                    </div>
-                    <div class="bg-slate-50 rounded-md p-3 border border-slate-100">
-                        <div class="text-[11px] text-slate-500">参考：総投入枚数</div>
-                        <div id="totalCoinsInResult" class="text-base sm:text-lg font-semibold text-slate-700 tabular-nums mt-0.5">
-                            4,800 枚
-                        </div>
-                    </div>
-                    <div class="bg-slate-50 rounded-md p-3 border border-slate-100">
-                        <div class="text-[11px] text-slate-500">参考：期待差枚</div>
-                        <div id="expectedDiffCoinsResult" class="text-base sm:text-lg font-semibold text-slate-700 tabular-nums mt-0.5">
-                            -216 枚
-                        </div>
+                    <span class="block text-xs font-medium text-slate-600">
+                        滞在時間
+                    </span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="hoursSelect" aria-label="時間" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2.5 pr-8 text-sm text-slate-800 font-medium focus:border-slate-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-500 transition">
+                            <!-- JSで0〜12時間を生成 -->
+                        </select>
+                        <select id="minutesSelect" aria-label="分" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2.5 pr-8 text-sm text-slate-800 font-medium focus:border-slate-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-500 transition">
+                            <!-- JSで0〜55分（5分刻み）を生成 -->
+                        </select>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- #義務化ログ 出力・コピーセクション -->
-        <section class="bg-white border border-slate-200 rounded-lg shadow-sm p-5 sm:p-6 space-y-3">
+        <!-- 計算結果カード -->
+        <section class="bg-white border border-slate-200 rounded-xl shadow-sm p-5 sm:p-6 space-y-4">
+            <h2 class="text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-100 pb-2">
+                計算結果
+            </h2>
+
+            <!-- 期待値（概算） -->
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 text-center">
+                <div class="text-xs font-medium text-slate-500">期待値（概算）</div>
+                <div id="evResult" class="text-3xl sm:text-4xl font-bold text-slate-800 tabular-nums mt-1 tracking-tight">
+                    -1,125 円
+                </div>
+            </div>
+
+            <!-- 総回転数目安・総投入目安 -->
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-slate-50 border border-slate-100 rounded-lg p-3.5 text-center sm:text-left">
+                    <div class="text-[11px] text-slate-500">総回転数目安</div>
+                    <div id="totalGamesResult" class="text-lg sm:text-xl font-semibold text-slate-800 tabular-nums mt-0.5">
+                        750 G
+                    </div>
+                </div>
+                <div class="bg-slate-50 border border-slate-100 rounded-lg p-3.5 text-center sm:text-left">
+                    <div class="text-[11px] text-slate-500">総投入金額目安</div>
+                    <div id="totalBetResult" class="text-lg sm:text-xl font-semibold text-slate-800 tabular-nums mt-0.5">
+                        45,000 円
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Discord #義務化ログ コピー用カード -->
+        <section class="bg-white border border-slate-200 rounded-xl shadow-sm p-5 sm:p-6 space-y-3">
             <div class="flex items-center justify-between gap-2">
                 <h2 class="text-xs font-semibold text-slate-600 uppercase tracking-wider">
-                    #義務化ログ 用テキスト
+                    Discord #義務化ログ 用テキスト
                 </h2>
                 <button
                     id="copyBtn"
                     type="button"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-slate-700 hover:bg-slate-800 active:bg-slate-900 text-white text-xs font-medium transition focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-1 cursor-pointer"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-800 active:bg-slate-900 text-white text-xs font-medium transition focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-1 cursor-pointer"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
@@ -192,151 +163,148 @@
             <textarea
                 id="logOutput"
                 readonly
-                rows="6"
-                class="w-full rounded-md border border-slate-200 bg-slate-50 p-3 text-xs sm:text-sm text-slate-700 font-mono leading-relaxed focus:outline-none focus:border-slate-400 resize-none"
-                aria-label="義務化ログ出力テキスト"
+                rows="5"
+                aria-label="Discord義務化ログ用テキスト"
+                class="w-full rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs sm:text-sm text-slate-700 font-mono leading-relaxed focus:outline-none focus:border-slate-400 resize-none"
             ></textarea>
 
             <div id="copyFeedback" class="hidden text-xs text-slate-600 font-medium text-right">
-                クリップボードにコピーしました。Discordの #義務化ログ に貼り付けてください。
+                コピーしました。そのままDiscordに貼り付けてください。
             </div>
         </section>
-
-        <!-- 計算式の説明・免責メモ -->
-        <footer class="bg-slate-200/60 border border-slate-200 rounded-lg p-4 text-xs text-slate-600 space-y-1.5 leading-relaxed">
-            <div class="font-semibold text-slate-700">計算式の説明</div>
-            <p class="font-mono text-[11px] sm:text-xs bg-white/80 border border-slate-200 rounded px-2.5 py-1.5 text-slate-700">
-                期待値(円) ＝ 総回転数 × 3枚 × (機械割 − 100%) × 1枚の交換単価
-            </p>
-            <p class="text-[11px] text-slate-500 pt-1">
-                ※非等価レートは「現金投資と持ちメダル遊技の比率」により実際の期待値は変動します。本ツールは構造上の概算を事務的に確認するための目安です。
-            </p>
-        </footer>
 
     </main>
 
     <script>
         (function () {
-            // DOM要素の取得
-            const rtpSelect = document.getElementById('rtpSelect');
-            const hoursSelect = document.getElementById('hoursSelect');
-            const gamesPerHourSelect = document.getElementById('gamesPerHourSelect');
             const rateSelect = document.getElementById('rateSelect');
+            const rtpSelect = document.getElementById('rtpSelect');
+            const speedSelect = document.getElementById('speedSelect');
+            const hoursSelect = document.getElementById('hoursSelect');
+            const minutesSelect = document.getElementById('minutesSelect');
 
             const evResult = document.getElementById('evResult');
             const totalGamesResult = document.getElementById('totalGamesResult');
-            const hourlyEvResult = document.getElementById('hourlyEvResult');
-            const totalCoinsInResult = document.getElementById('totalCoinsInResult');
-            const expectedDiffCoinsResult = document.getElementById('expectedDiffCoinsResult');
+            const totalBetResult = document.getElementById('totalBetResult');
 
             const logOutput = document.getElementById('logOutput');
             const copyBtn = document.getElementById('copyBtn');
             const copyBtnText = document.getElementById('copyBtnText');
             const copyFeedback = document.getElementById('copyFeedback');
 
-            // 数値を3桁カンマ区切り・符号付きでフォーマットする関数
-            function formatYen(value) {
-                const rounded = Math.round(value);
-                if (rounded === 0) return '0 円';
-                const formatted = Math.abs(rounded).toLocaleString('ja-JP');
-                return rounded < 0 ? `-${formatted} 円` : `+${formatted} 円`;
+            // 時間のプルダウン生成（0〜12時間・初期値1時間）
+            for (let h = 0; h <= 12; h++) {
+                const option = document.createElement('option');
+                option.value = String(h);
+                option.textContent = `${h}時間`;
+                if (h === 1) option.selected = true;
+                hoursSelect.appendChild(option);
             }
 
-            function formatYenCompact(value) {
-                const rounded = Math.round(value);
-                if (rounded === 0) return '0円';
-                const formatted = Math.abs(rounded).toLocaleString('ja-JP');
-                return rounded < 0 ? `-${formatted}円` : `+${formatted}円`;
+            // 分のプルダウン生成（0〜55分・5分刻み・初期値0分）
+            for (let m = 0; m <= 55; m += 5) {
+                const option = document.createElement('option');
+                option.value = String(m);
+                option.textContent = `${m}分`;
+                if (m === 0) option.selected = true;
+                minutesSelect.appendChild(option);
             }
 
-            function formatCoins(value) {
-                const rounded = Math.round(value);
-                if (rounded === 0) return '0 枚';
-                const formatted = Math.abs(rounded).toLocaleString('ja-JP');
-                return rounded < 0 ? `-${formatted} 枚` : `+${formatted} 枚`;
+            // 当日の日付を YYYY-MM-DD 形式で取得
+            function getTodayString() {
+                const now = new Date();
+                const yyyy = now.getFullYear();
+                const mm = String(now.getMonth() + 1).padStart(2, '0');
+                const dd = String(now.getDate()).padStart(2, '0');
+                return `${yyyy}-${mm}-${dd}`;
             }
 
-            // リアルタイム計算と画面更新
+            // 滞在時間の表示整形
+            function formatDuration(hours, minutes) {
+                if (hours > 0 && minutes > 0) return `${hours}時間${minutes}分`;
+                if (hours > 0) return `${hours}時間`;
+                return `${minutes}分`;
+            }
+
+            // 金額フォーマット（符号付き）
+            function formatSignedYen(value, withSpace) {
+                const rounded = Math.round(value);
+                const unit = withSpace ? ' 円' : '円';
+                if (rounded === 0) return `0${unit}`;
+                const absFormatted = Math.abs(rounded).toLocaleString('ja-JP');
+                return rounded < 0 ? `-${absFormatted}${unit}` : `+${absFormatted}${unit}`;
+            }
+
+            // 計算と画面更新
             function calculateAndRender() {
-                const rtp = parseFloat(rtpSelect.value); // 例: 97.0
-                const hours = parseFloat(hoursSelect.value); // 例: 2
-                const gamesPerHour = parseInt(gamesPerHourSelect.value, 10); // 例: 800
-                const rate = parseFloat(rateSelect.value); // 例: 20
+                const rate = parseFloat(rateSelect.value);
+                const rtp = parseFloat(rtpSelect.value);
+                const speed = parseInt(speedSelect.value, 10);
+                const hours = parseInt(hoursSelect.value, 10);
+                const minutes = parseInt(minutesSelect.value, 10);
 
-                const hoursLabel = hoursSelect.options[hoursSelect.selectedIndex].getAttribute('data-label') || `${hours}時間`;
-                const rateLabel = rateSelect.options[rateSelect.selectedIndex].getAttribute('data-label') || `${rate}円/枚`;
+                const rateLabel = rateSelect.options[rateSelect.selectedIndex].getAttribute('data-label') || rateSelect.options[rateSelect.selectedIndex].text;
+                const totalHours = hours + (minutes / 60);
 
-                // 計算（1回転 3枚がけ）
-                const totalGames = Math.round(gamesPerHour * hours);
-                const totalCoinsIn = totalGames * 3;
-                const diffRate = (rtp - 100) / 100; // 例: -0.03
-                const expectedDiffCoins = totalCoinsIn * diffRate;
-                const expectedValueYen = expectedDiffCoins * rate;
-                const hourlyEvYen = hours > 0 ? expectedValueYen / hours : 0;
+                // スロット3枚掛け基準での計算
+                const games = Math.round(speed * totalHours);
+                const totalIn = games * 3 * rate;
+                const expectedValueYen = Math.round(totalIn * (rtp / 100 - 1));
 
-                // 結果表示の更新
-                evResult.textContent = formatYen(expectedValueYen);
-                totalGamesResult.textContent = `${totalGames.toLocaleString('ja-JP')} G`;
-                hourlyEvResult.textContent = `${formatYen(hourlyEvYen)} / 時間`;
-                totalCoinsInResult.textContent = `${totalCoinsIn.toLocaleString('ja-JP')} 枚`;
-                expectedDiffCoinsResult.textContent = formatCoins(expectedDiffCoins);
+                // 結果の描画
+                evResult.textContent = formatSignedYen(expectedValueYen, true);
+                totalGamesResult.textContent = `${games.toLocaleString('ja-JP')} G`;
+                totalBetResult.textContent = `${totalIn.toLocaleString('ja-JP')} 円`;
 
-                // マイナス時は落ち着いたスレートレッド系（射幸心を煽らない控えめな色）
-                if (Math.round(expectedValueYen) < 0) {
-                    evResult.classList.remove('text-slate-700', 'text-slate-800');
+                // マイナス時は落ち着いたスレートレッドで表示
+                if (expectedValueYen < 0) {
+                    evResult.classList.remove('text-slate-800');
                     evResult.classList.add('text-[#7f3f3f]');
                 } else {
                     evResult.classList.remove('text-[#7f3f3f]');
-                    evResult.classList.add('text-slate-700');
+                    evResult.classList.add('text-slate-800');
                 }
 
-                // #義務化ログ用テキストの生成
-                const logText = [
-                    '【義務化ログ】',
-                    `滞在時間：${hoursLabel}（${totalGames.toLocaleString('ja-JP')}G）`,
-                    `機械割：${rtp.toFixed(1)}%（${rateLabel}）`,
-                    `期待値：${formatYenCompact(expectedValueYen)}`,
-                    '参考収支：',
-                    '作動したバイアス：'
+                // Discord #義務化ログ 用テキスト（5行）
+                logOutput.value = [
+                    `日付：${getTodayString()}`,
+                    `種別・レート：${rateLabel}`,
+                    `滞在時間：${formatDuration(hours, minutes)}`,
+                    `機械割：${rtp.toFixed(1)}%`,
+                    `計算ツール結果（概算）：${formatSignedYen(expectedValueYen, false)}`
                 ].join('\n');
-
-                logOutput.value = logText;
             }
 
-            // クリップボードへコピー（iFrame制限対応のため execCommand を優先フォールバック）
+            // ワンクリックコピー（iFrame対応）
             function copyLogText() {
                 try {
                     logOutput.select();
-                    logOutput.setSelectionRange(0, 99999); // モバイル対応
-                    const successful = document.execCommand('copy');
-
-                    if (!successful && navigator.clipboard && navigator.clipboard.writeText) {
+                    logOutput.setSelectionRange(0, 99999);
+                    const ok = document.execCommand('copy');
+                    if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
                         navigator.clipboard.writeText(logOutput.value);
                     }
-
-                    // 視覚的フィードバック
                     copyBtnText.textContent = 'コピー済み';
                     copyFeedback.classList.remove('hidden');
-
                     setTimeout(() => {
                         copyBtnText.textContent = 'コピー';
                         copyFeedback.classList.add('hidden');
-                    }, 2200);
+                    }, 2000);
                 } catch (err) {
-                    copyBtnText.textContent = '選択してコピーしてください';
+                    copyBtnText.textContent = '選択してコピー';
                     setTimeout(() => {
                         copyBtnText.textContent = 'コピー';
-                    }, 2200);
+                    }, 2000);
                 }
             }
 
-            // イベントリスナー登録
-            [rtpSelect, hoursSelect, gamesPerHourSelect, rateSelect].forEach((el) => {
+            // イベント登録
+            [rateSelect, rtpSelect, speedSelect, hoursSelect, minutesSelect].forEach((el) => {
                 el.addEventListener('change', calculateAndRender);
             });
             copyBtn.addEventListener('click', copyLogText);
 
-            // 初期表示の計算
+            // 初期計算
             calculateAndRender();
         })();
     </script>
